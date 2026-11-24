@@ -13,7 +13,6 @@ docker buildx build ./ci/docker/mobile.api/ \
     --secret id=gh-token,env=GH_TOKEN \
     --secret id=npm-token,env=NPM_TOKEN \
     --build-arg RELEASE=$VERSION \
-    --build-arg PORT=$PORT \
     --tag $IMAGE_NAME:$VERSION \
     --progress=plain
 ```
@@ -24,7 +23,7 @@ docker buildx build ./ci/docker/mobile.api/ \
 docker stop $CONTAINER_NAME && docker rm $CONTAINER_NAME
 
 docker run --restart=unless-stopped --name=$CONTAINER_NAME \
-  -p $PORT:8080 \
+  -p 8080:8080 -e PORT=8080 \
   -v ./ci/docker/mobile.api/.mount/cfg:/app/cfg \
   -v ./.mount/assets:/app/storages/assets \
   --env-file ./ci/docker/mobile.api/.env \

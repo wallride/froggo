@@ -71,24 +71,26 @@ node:24.11.1-alpine
 - `ci/docker/mongo/docker-compose.yaml` + `README.md` + `.env.example` — MongoDB 7 и
   mongo-express (`MONGO_ROOT_PASSWORD`, `MONGO_EXPRESS_PASSWORD`, порт express из env,
   том `mongo-data`). Годится для локального/тестового стенда.
-- `ci/docker/mobile.api/` — **не готово**, см. ниже.
+- `ci/docker/mobile.api/Dockerfile` — образ из готового релиза (pm2, `/app/cfg` монтируется);
+  корневой `Dockerfile` — самодостаточный образ из исходников (`node main.js`, конфиг и
+  ассеты внутри, `EXPOSE 8080`/`PORT=8080`). Схемы разные, см. ниже.
 - `apps/<app>/.env.example` — шаблоны переменных (коммитятся), реальные `.env` — нет.
 
 ## Проблемы, которые надо закрыть перед деплоем
 
-1. `ci/docker/mobile.api/Dockerfile` скопирован из другого проекта («cah»):
-   `pm2-runtime /apps/cfg/pm2.json`, `/home/cah`, `EXPOSE 8080`, `mv /tmp/package /app`,
-   `ARG REPOSITORY=git@github.com:wallride/froggo.git`, `npm i --omit=dev`.
-   Не совпадает с deployment.md (`node main.js`, pnpm, порт 3001, без монтирований) и не
-   работает с текущим архивом (`/tmp/app.tgz` распаковывается в корень, а не в `package/`).
-2. Имя ассета: публикуется `<app>-v<version>.tar.gz`, Dockerfile ищет `$APP_NAME-$RELEASE.tgz`.
-3. `README.md` в `ci/docker/mobile.api/` описывает старую схему (pm2, 8080, `/apps/cfg`).
-4. `ci/docker/mobile.api/.env.example` дублирует `apps/mobile.api/.env.example`, но говорит
+1. В репозитории два Dockerfile с разными схемами: корневой собирает из исходников и
+   самодостаточен (`node main.js`, `PORT=8080` + `EXPOSE 8080`, конфиг и ассеты в образе),
+   `ci/docker/mobile.api/Dockerfile` качает архив релиза, ставит зависимости из него и
+   запускает через `pm2-runtime /app/cfg/pm2.json`, то есть требует смонтированного `cfg`.
+   Стоит оставить один — корневой, остальное удалить.
+2. `README.md` в `ci/docker/mobile.api/` описывает схему `ci/`-образа (pm2, `/app/cfg`), а не
+   корневого; после выбора одного Dockerfile README надо привести к нему.
+3. `ci/docker/mobile.api/.env.example` дублирует `apps/mobile.api/.env.example`, но говорит
    про локальный Nx — оставить что-то одно.
-5. Для `admin.api` нет ни Dockerfile, ни compose, хотя deployment.md описывает оба сервиса.
-6. В `docs/deployment.md` URL релиза содержит `wallride/froggo` — проверить/поправить под
+4. Для `admin.api` нет ни Dockerfile, ни compose, хотя deployment.md описывает оба сервиса.
+5. В `docs/deployment.md` URL релиза содержит `wallride/froggo` — проверить/поправить под
    актуальное имя репозитория (старое имя проекта в идентификаторах не используется).
-7. Локальные `ci/docker/*/.env` содержат реальные значения — они gitignored, но при переносе
+6. Локальные `ci/docker/*/.env` содержат реальные значения — они gitignored, но при переносе
    стенда не должны попасть в коммит.
 
 Закрыто: доски в MongoDB, `/api/health` вне `AppVersionGuard`, конфиг разделён на контент

@@ -34,7 +34,7 @@
 | `MONGO_URI` | да | подключение к MongoDB вместе с логином и паролем: `mongodb://user:password@host:27017/?authSource=admin` |
 | `AUTH_TOKEN_SECRET` | да | ключ подписи токенов игроков, не меньше 32 символов (`openssl rand -hex 32`). Смена ключа разлогинивает всех игроков (они войдут снова при следующем запросе) |
 | `MINIMUM_APP_VERSION` | да | минимальная версия приложения (`x.y.z`). Сборки ниже, как и запросы без версии, получают `426` и показывают экран обновления |
-| `PORT` | нет | порт, по умолчанию `3001` |
+| `PORT` | нет | порт, по умолчанию `3001` при локальном запуске; образ задаёт `8080` — он же в `EXPOSE`, и на него смотрит прокси платформы |
 | `CORS_ALLOWED_ORIGINS` | нет | origin'ы веб-версии через запятую (`https://a,https://b`). Не задана — разрешены любые (годится локально, в продакшене задайте) |
 | `ASSETS_ROOT_PATH` | нет | где лежат файлы ассетов. По умолчанию `assets` рядом с `main.js` — так они лежат в архиве релиза |
 | `ASSETS_PUBLIC_BASE_URL` | нет | адрес CDN/прокси для ассетов (`https://cdn.example.com/assets`). Не задан — файлы отдаёт сам API |
@@ -272,7 +272,7 @@ https://github.com/wallride/froggo/releases/download/mobile.api-v1.0.0/mobile.ap
 
 ```bash
 docker build -t mobile-api .
-docker run -d --name=mobile-api -p 3000:3000 -e MONGO_URI=$MONGO_URI -e AUTH_TOKEN_SECRET=$AUTH_TOKEN_SECRET -e MINIMUM_APP_VERSION=1.0.0 mobile-api
+docker run -d --name=mobile-api -p 8080:8080 -e MONGO_URI=$MONGO_URI -e AUTH_TOKEN_SECRET=$AUTH_TOKEN_SECRET -e MINIMUM_APP_VERSION=1.0.0 mobile-api
 ```
 
 - **build**: `pnpm install --frozen-lockfile`, затем `nx run mobile.api:build`. Webpack
@@ -280,8 +280,9 @@ docker run -d --name=mobile-api -p 3000:3000 -e MONGO_URI=$MONGO_URI -e AUTH_TOK
   зависимостей; по нему в отдельном каталоге вне workspace строится production-lockfile.
 - **runtime**: `node:24.11.1-alpine`, `pnpm install --prod --frozen-lockfile`, затем
   `main.js`, `configuration.json` и `assets/` из `.mount` — тот же набор, что кладёт в
-  архив `tools/release/pack-backend.mjs`. Порог 3000 закреплён через `EXPOSE`
-  (без него прокси платформы ждёт 8080), живость — `HEALTHCHECK` на `GET /api/health`.
+  архив `tools/release/pack-backend.mjs`. Порт закреплён через `EXPOSE 8080` и
+  `PORT=8080` (без `EXPOSE` прокси платформы тоже ждёт 8080 — важно, чтобы приложение
+  слушало именно этот порт), живость — `HEALTHCHECK` на `GET /api/health`.
 - **`.dockerignore`** не пускает в образ `node_modules`, `dist`, `.nx`, `.git` и локальные
   `.env`.
 
@@ -306,8 +307,9 @@ docker run -d --name=mobile-api -p 3000:3000 -e MONGO_URI=$MONGO_URI -e AUTH_TOK
 Логи контейнера делятся на два вида:
 
 - `[Bootstrap]` — при старте: конфигурация без секретов, фактический адрес и порт
-  (`listening on 0.0.0.0:3000 (PORT=…)`), hostname и IPv4 контейнера. Если здесь `PORT`
-  отличается от `EXPOSE` в образе, прокси платформы и приложение слушают разные порты.
+  (`listening on 0.0.0.0:8080 (PORT=…)`), hostname и IPv4 контейнера. Если здесь `PORT`
+  отличается от `EXPOSE` в образе, прокси платформы и приложение слушают разные порты:
+  снаружи будет пусто, а проба изнутри контейнера — отвечать `200`.
 - `[Database]` — `connecting to …`, `ready: … (55ms)` или `not ready after 30007ms: … — connect
   ECONNREFUSED …`: видно и адрес (без креденшелов), и время, и причину.
 - `[HTTP]` — каждая строка это один запрос: `GET /api/health → 200 3ms completed

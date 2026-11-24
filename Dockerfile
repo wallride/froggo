@@ -7,7 +7,7 @@
 # CORS_ALLOWED_ORIGINS, ...) — there is no file to mount and no secret inside.
 #
 #   docker build -t mobile-api .
-#   docker run -p 3000:3000 --env-file apps/mobile.api/.env mobile-api
+#   docker run -p 8080:8080 --env-file apps/mobile.api/.env mobile-api
 #
 # Liveness for the platform: GET /api/health (does not touch MongoDB and does
 # not check the app version).
@@ -40,10 +40,12 @@ RUN cp /workspace/dist/apps/mobile.api/package.json . \
 
 # --- Runtime ----------------------------------------------------------------
 FROM ${NODE_IMAGE} AS runtime
-# The port the app listens on: the platform's proxy forwards to the EXPOSEd one
-# (without EXPOSE it would assume 8080).
+# The port the app listens on must be the EXPOSEd one: the platform's proxy
+# forwards to 8080 (without EXPOSE it assumes 8080 as well), so a process on
+# another port looks alive to an in-container probe and unreachable from
+# outside. PORT stays overridable from the environment.
 ENV NODE_ENV=production \
-    PORT=3000
+    PORT=8080
 WORKDIR /app
 
 COPY --from=build /deps/package.json /deps/pnpm-lock.yaml ./

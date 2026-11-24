@@ -54,4 +54,10 @@ USER ${APP_USER}
 
 EXPOSE 8080
 
+# Liveness is the route the platform probes anyway: /api/health answers 200 even
+# while MongoDB is still connecting. PORT is used when the platform overrides the
+# port, otherwise the exposed one: the check must hit the process, not a guess.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+  CMD node -e "const p = process.env.PORT || 8080; fetch('http://127.0.0.1:' + p + '/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
 ENTRYPOINT ["pm2-runtime", "/app/cfg/pm2.json"]
