@@ -56,7 +56,7 @@ npx nx serve admin.api
 npx nx serve admin           # Vite-админка
 npx nx run-many -t build lint test
 npx nx run mobile.api:release   # semantic-release, см. release.md
-cd apps/mobile && EAS_BUILD_SKIP_LOCKFILE_CHECK=1 eas build --profile preview --platform android  # см. release.md
+cd apps/mobile && eas build --profile preview --platform android  # см. release.md
 npx tsc --noEmit -p apps/mobile/tsconfig.app.json   # быстрый typecheck без Nx
 ```
 

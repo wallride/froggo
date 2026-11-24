@@ -164,16 +164,28 @@ eas build --profile production --platform ios       # сборка под App St
 заголовке `X-App-Version`. Ключ подписи Android хранится на серверах Expo (`eas credentials`),
 в репозиторий ничего не кладётся.
 
-Lockfile-проверка: `pnpm-workspace.yaml` не объявляет `apps/*` пакетами воркспейса, поэтому EAS
-не находит корневой `pnpm-lock.yaml` и останавливается на проверке. Сборка запускается с
-`EAS_BUILD_SKIP_LOCKFILE_CHECK=1`:
+### Зависимости для сборки
+
+`pnpm-workspace.yaml` не объявляет `apps/*` пакетами воркспейса (корневой воркспейс — один
+проект, зависимости приложения лежат в корневом `node_modules`). EAS же ищет воркспейс от
+`apps/mobile`: не найдя корневой `pnpm-lock.yaml`, он падал на проверке lockfile, а при её
+отключении выбирал yarn по умолчанию.
+
+Поэтому у приложения свой граф установки: `apps/mobile/pnpm-lock.yaml` (в git) и точные версии
+в `apps/mobile/package.json`. EAS видит этот lockfile, ставит зависимости в
+`apps/mobile/node_modules` (`pnpm` закреплён в профилях `eas.json`), а `eas-build-post-install`
+симлинкует на них корневой `node_modules` — это нужно либам из `libs/`, которые резолвятся через
+`@nx/expo`.
+
+Версии в `apps/mobile/package.json` держим равными тем, что зафиксированы в корневом
+`pnpm-lock.yaml`: иначе сборка уедет на других версиях Expo/React Native. При обновлении
+зависимостей приложения lockfile пересобирается вручную:
 
 ```bash
-EAS_BUILD_SKIP_LOCKFILE_CHECK=1 eas build --profile preview --platform android
+cd apps/mobile && pnpm install --lockfile-only --ignore-workspace
 ```
 
-Зависимости в `apps/mobile/package.json` поэтому зафиксированы теми же версиями, что в корневом
-`package.json` (без `*`).
+`--ignore-workspace` обязателен: без него pnpm считает каталог частью корневого воркспейса.
 
 ## Где смотреть подробности
 
