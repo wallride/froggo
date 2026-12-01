@@ -24,6 +24,9 @@ src/api/                     api-container.ts (DI-контейнер), api-conte
 
 - `api-config.ts`: `VITE_API_BASE_URL ?? ''` — по умолчанию запросы относительные и идут через
   прокси Vite dev-сервера (`vite.config.mts`), поэтому CORS не нужен.
+- Если панель и API раздаются с разных origin'ов (`VITE_API_BASE_URL` — абсолютный адрес),
+  на стороне API должны быть разрешены origin'ы панели: `CORS_ALLOWED_ORIGINS` у `admin.api`
+  (см. [backend.md](backend.md)). При раздаче через один nginx с `location /api/` этого не нужно.
 - `board-api.ts` реализует `IBoardAPI` из `@dead-lines-inc/common.api.admin`
   (`getAll / getById / add / update`) → `apps/admin.api` (`/api/boards`).
 - `apiContainer` + `ApiProvider` дают страницам доступ к API (без прямых fetch в компонентах).

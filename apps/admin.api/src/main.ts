@@ -36,6 +36,10 @@ async function bootstrap() {
   app.setGlobalPrefix(globalPrefix);
   // Lets the app close its database connection when stopped.
   app.enableShutdownHooks();
+  // The panel may live on another origin than the API (its own static host),
+  // so the browser needs the CORS headers. Omit CORS_ALLOWED_ORIGINS to allow
+  // any origin — fine for local dev and for a panel behind the same proxy.
+  app.enableCors({ origin: configuration.cors?.allowedOrigins ?? true });
   const port = process.env['PORT'] || 3000;
   await app.listen(port);
   Logger.log(

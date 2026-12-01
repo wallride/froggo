@@ -10,7 +10,8 @@
 #
 # The platform mounts nothing, so everything the app reads at runtime is inside
 # the image: the webpack bundle and the content configuration next to it. The
-# only thing that comes from the environment is the connection string.
+# only things that come from the environment are the connection string and the
+# optional CORS origins of the panel.
 #
 # Liveness for the platform: GET /api/health (does not touch MongoDB).
 # The service has no authentication, so it is meant to run on the platform's

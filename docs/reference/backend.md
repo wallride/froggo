@@ -163,11 +163,14 @@ domain-models.md), вместе с `lastEnterAt`, при `identify` и `register
 
 - `src/main.ts`: тот же `CONFIG_PATH`/`--config=` (по умолчанию `configuration.json` рядом
   с `main.js`), глобальный префикс `api`, `PORT` (3000), `enableShutdownHooks()`
-  (при остановке закрывается соединение с Mongo).
+  (при остановке закрывается соединение с Mongo), `enableCors({ origin:
+  configuration.cors?.allowedOrigins ?? true })` — заголовки нужны, если панель раздаётся
+  с другого origin'а, чем API.
 - `GET /api/health` — `{ status: 'ok' }`, БД не трогает.
 - `src/Configuration.ts`: `dependencies.boardProvider` (`collectionName`) + `dependencies.mongo`
   (`database`); `uri` — только из env `MONGO_URI`, в файле он запрещён (`z.strictObject`).
-  База и коллекция `boards` те же, что у mobile.api.
+  База и коллекция `boards` те же, что у mobile.api. `CORS_ALLOWED_ORIGINS` (env, через
+  запятую) превращается в `cors.allowedOrigins`; не задан — разрешён любой origin.
 - `app/database/database.module.ts` — `@Global` модуль с `MongoConnection` и
   `board.MongoBoardProvider` (создаёт уникальный индекс `{ id: 1 }` при старте).
 - Эндпоинты: `GET /api/boards`, `GET /api/boards/:id`, `POST /api/boards` (`baseBoardSchema`),
