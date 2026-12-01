@@ -324,6 +324,8 @@ docker run -d --name=admin-api -p 127.0.0.1:8080:8080 -e MONGO_URI=$MONGO_URI ad
 недоступной базе контейнер работает, но `GET /api/health` не отвечает (`HTTP 000`), а в логах
 видна только строка `[InstanceLoader] AppModule dependencies initialized`. Если проба
 платформы валит контейнер по таймауту — проверять в первую очередь `MONGO_URI`.
+Сам ответ `GET /api/health` такой же, как у mobile.api (`{status, database, uptime, startedAt}`),
+но пока база недоступна, порт закрыт — пробовать `/` и `/health` на этой стадии бессмысленно.
 
 ### Отладка «запросы не доходят»
 

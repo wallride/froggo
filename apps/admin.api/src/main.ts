@@ -9,10 +9,20 @@ import * as path from 'node:path';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
+import { MongoConnection } from '@dead-lines-inc/backend.providers';
+
 import { buildConfiguration } from './Configuration';
 import { AppModule } from './app/app.module';
+import type { DatabaseState } from './app/health/liveness';
+import { liveness } from './app/health/liveness';
 
 const CONFIG_ARG_PREFIX = '--config=';
+
+// The parts of the Express response the liveness routes touch. Typed
+// structurally so the app doesn't need express/@types/express directly.
+interface HttpResponseLike {
+  status(code: number): { json(body: unknown): unknown };
+}
 
 // The release packer puts the content configuration next to main.js, so a
 // container starts with no mounted files; --config and CONFIG_PATH override it.
@@ -40,6 +50,19 @@ async function bootstrap() {
   // so the browser needs the CORS headers. Omit CORS_ALLOWED_ORIGINS to allow
   // any origin — fine for local dev and for a panel behind the same proxy.
   app.enableCors({ origin: configuration.cors?.allowedOrigins ?? true });
+
+  // The API lives under /api, but platforms probe liveness on "/" (or
+  // "/health") and a 404 there is indistinguishable from a dead process.
+  const httpServer = app.getHttpAdapter().getInstance();
+  const connection = app.get(MongoConnection, { strict: false });
+  const databaseState = (): DatabaseState =>
+    connection.isConnected() ? 'connected' : 'disconnected';
+  const answerLiveness = (_request: unknown, response: HttpResponseLike): void => {
+    response.status(200).json(liveness(databaseState()));
+  };
+  httpServer.get('/', answerLiveness);
+  httpServer.get('/health', answerLiveness);
+
   const port = process.env['PORT'] || 3000;
   await app.listen(port);
   Logger.log(

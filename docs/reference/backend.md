@@ -166,7 +166,11 @@ domain-models.md), вместе с `lastEnterAt`, при `identify` и `register
   (при остановке закрывается соединение с Mongo), `enableCors({ origin:
   configuration.cors?.allowedOrigins ?? true })` — заголовки нужны, если панель раздаётся
   с другого origin'а, чем API.
-- `GET /api/health` — `{ status: 'ok' }`, БД не трогает.
+- `GET /api/health` — та же живость, что у mobile.api: `{ status: 'ok', database, uptime,
+  startedAt }` (`app/health/liveness.ts`, общий payload). БД не трогает: `database` только
+  сообщает `connected`/`disconnected`/`unknown` (`health.controller.ts`, `@Optional`
+  `MongoConnection`), ответ всегда `200`. Корневые `/` и `/health` отвечают тем же
+  (`main.ts`, вне префикса `api`).
 - `src/Configuration.ts`: `dependencies.boardProvider` (`collectionName`) + `dependencies.mongo`
   (`database`); `uri` — только из env `MONGO_URI`, в файле он запрещён (`z.strictObject`).
   База и коллекция `boards` те же, что у mobile.api. `CORS_ALLOWED_ORIGINS` (env, через
