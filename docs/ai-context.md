@@ -42,6 +42,7 @@ libs/frontend                тема (colors, fonts) и kindColors — общи
 tools/release                плагины semantic-release, упаковка архива, ремонт релиза
 ci/docker                    старый Dockerfile/compose из чужого проекта (см. release-deploy.md)
 mobile.api.Dockerfile       образ mobile.api; контекст сборки — корень репозитория (см. deployment.md)
+admin.api.Dockerfile        образ admin.api; тот же контекст, без ассетов (см. deployment.md)
 ```
 
 Alias: `@dead-lines-inc/common.models`, `.../backend.providers`, `.../common.api.mobile`,

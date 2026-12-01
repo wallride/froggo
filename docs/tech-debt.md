@@ -19,7 +19,9 @@ Conscious compromises accepted during development. Each item: description, reaso
 - `ci/docker/mobile.api/` (Dockerfile, README, .env.example) is copied from another project
   («cah»: pm2, port 8080, `/home/cah`) and does not match `docs/deployment.md` or the release
   asset name. Fix: rewrite per `docs/reference/release-deploy.md`.
-- No Dockerfile/compose for `admin.api` yet, although the deployment docs cover both services.
+- `admin.api.Dockerfile` exists (built from the monorepo, port 8080, config baked in), but there
+  is no compose file for it and the service still has no authentication: it must stay on a
+  private address (see `docs/deployment.md`).
 - `docs/deployment.md` still references the old repository name in release URLs.
 
 ## Domain / backend
