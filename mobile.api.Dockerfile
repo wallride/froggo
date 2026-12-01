@@ -1,11 +1,12 @@
 # mobile.api in a container: for Timeweb App Platform (and any other Docker host).
 #
-# Build context is the repository root, not this directory: the image is
-# assembled from the monorepo (root lockfile, nx build, libs), and COPY paths
-# in a Dockerfile are always relative to the context. The platform's "Dockerfile
-# path" is therefore apps/mobile.api/Dockerfile, and the context is the root.
+# The image is assembled from the whole monorepo (root lockfile, nx build,
+# libs), and COPY paths in a Dockerfile are relative to the build context, not to
+# the file's own directory. So this file sits in the repository root and the
+# context is that root: a Dockerfile in a subdirectory cannot reach the root
+# files, since a path like ../../package.json escapes the context.
 #
-#   docker build -f apps/mobile.api/Dockerfile -t mobile-api .
+#   docker build -f mobile.api.Dockerfile -t mobile-api .
 #   docker run -p 8080:8080 --env-file apps/mobile.api/.env mobile-api
 #
 # The platform mounts nothing, so everything the app reads at runtime is inside

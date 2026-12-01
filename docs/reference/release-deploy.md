@@ -72,14 +72,14 @@ node:24.11.1-alpine
   mongo-express (`MONGO_ROOT_PASSWORD`, `MONGO_EXPRESS_PASSWORD`, порт express из env,
   том `mongo-data`). Годится для локального/тестового стенда.
 - `ci/docker/mobile.api/Dockerfile` — образ из готового релиза (pm2, `/app/cfg` монтируется);
-  `apps/mobile.api/Dockerfile` — самодостаточный образ из исходников (`node main.js`, конфиг и
-  ассеты внутри, `EXPOSE 8080`/`PORT=8080`), собирается от корня репозитория: `-f
-  apps/mobile.api/Dockerfile`. Схемы разные, см. ниже.
+  `mobile.api.Dockerfile` в корне — самодостаточный образ из исходников (`node main.js`, конфиг
+  и ассеты внутри, `EXPOSE 8080`/`PORT=8080`), собирается от корня репозитория. Схемы разные,
+  см. ниже.
 - `apps/<app>/.env.example` — шаблоны переменных (коммитятся), реальные `.env` — нет.
 
 ## Проблемы, которые надо закрыть перед деплоем
 
-1. В репозитории два Dockerfile с разными схемами: `apps/mobile.api/Dockerfile` собирает из исходников и
+1. В репозитории два Dockerfile с разными схемами: `mobile.api.Dockerfile` собирает из исходников и
    самодостаточен (`node main.js`, `PORT=8080` + `EXPOSE 8080`, конфиг и ассеты в образе),
    `ci/docker/mobile.api/Dockerfile` качает архив релиза, ставит зависимости из него и
    запускает через `pm2-runtime /app/cfg/pm2.json`, то есть требует смонтированного `cfg`.

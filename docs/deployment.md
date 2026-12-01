@@ -268,14 +268,15 @@ https://github.com/wallride/froggo/releases/download/mobile.api-v1.0.0/mobile.ap
 
 ## Docker-образ
 
-В `apps/mobile.api/Dockerfile` лежит образ `mobile.api` (сборка в два этапа). Собирается
-он от корня репозитория: в Dockerfile пути `COPY` считаются от контекста, а не от каталога
-самого файла, поэтому нужен весь монорепозиторий (корневой lockfile, `libs`, nx). На хостинге
-поэтому указывается путь к Dockerfile `apps/mobile.api/Dockerfile` при контексте — корне
+Образ `mobile.api` лежит в корне репозитория — `mobile.api.Dockerfile` (сборка в два этапа).
+Лежать он должен именно там: в Dockerfile пути `COPY` считаются от контекста сборки, а не от
+каталога самого файла, а образу нужен весь монорепозиторий (корневой lockfile, `libs`, nx).
+Файл в подкаталоге до корневых файлов не достанет — путь вида `../../package.json` выходит за
+пределы контекста. В панели хостинга указывается путь `mobile.api.Dockerfile`, контекст — корень
 репозитория:
 
 ```bash
-docker build -f apps/mobile.api/Dockerfile -t mobile-api .
+docker build -f mobile.api.Dockerfile -t mobile-api .
 docker run -d --name=mobile-api -p 8080:8080 -e MONGO_URI=$MONGO_URI -e AUTH_TOKEN_SECRET=$AUTH_TOKEN_SECRET -e MINIMUM_APP_VERSION=1.0.0 mobile-api
 ```
 
