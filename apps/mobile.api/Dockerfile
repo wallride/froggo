@@ -23,7 +23,7 @@ RUN npm install -g pnpm@11.15.1
 
 # Dependencies before the sources: this layer is reused until the lockfile
 # changes.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY ../../package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
@@ -35,7 +35,7 @@ RUN NX_DAEMON=false NX_NO_CLOUD=true pnpm exec nx run mobile.api:build --skip-nx
 # directory outside the workspace (otherwise pnpm would treat it as one more
 # workspace package).
 WORKDIR /deps
-RUN cp /workspace/dist/apps/mobile.api/package.json . \
+RUN cp ../../dist/apps/mobile.api/package.json . \
  && pnpm install --lockfile-only
 
 # --- Runtime ----------------------------------------------------------------
