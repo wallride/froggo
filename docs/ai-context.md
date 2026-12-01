@@ -41,7 +41,7 @@ libs/backend/processors      IPlayProcessor (задел, не подключён
 libs/frontend                тема (colors, fonts) и kindColors — общие для mobile и admin
 tools/release                плагины semantic-release, упаковка архива, ремонт релиза
 ci/docker                    старый Dockerfile/compose из чужого проекта (см. release-deploy.md)
-Dockerfile                   образ mobile.api для App Platform/VPS (см. deployment.md)
+apps/mobile.api/Dockerfile  образ mobile.api; контекст сборки — корень репозитория (см. deployment.md)
 ```
 
 Alias: `@dead-lines-inc/common.models`, `.../backend.providers`, `.../common.api.mobile`,

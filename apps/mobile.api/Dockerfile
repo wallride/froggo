@@ -1,13 +1,18 @@
 # mobile.api in a container: for Timeweb App Platform (and any other Docker host).
 #
+# Build context is the repository root, not this directory: the image is
+# assembled from the monorepo (root lockfile, nx build, libs), and COPY paths
+# in a Dockerfile are always relative to the context. The platform's "Dockerfile
+# path" is therefore apps/mobile.api/Dockerfile, and the context is the root.
+#
+#   docker build -f apps/mobile.api/Dockerfile -t mobile-api .
+#   docker run -p 8080:8080 --env-file apps/mobile.api/.env mobile-api
+#
 # The platform mounts nothing, so everything the app reads at runtime is inside
 # the image: the webpack bundle, the content configuration next to it and the
 # avatars. Everything that differs between environments comes from the
 # environment (MONGO_URI, AUTH_TOKEN_SECRET, MINIMUM_APP_VERSION, PORT,
 # CORS_ALLOWED_ORIGINS, ...) — there is no file to mount and no secret inside.
-#
-#   docker build -t mobile-api .
-#   docker run -p 8080:8080 --env-file apps/mobile.api/.env mobile-api
 #
 # Liveness for the platform: GET /api/health (does not touch MongoDB and does
 # not check the app version).
@@ -22,20 +27,23 @@ WORKDIR /workspace
 RUN npm install -g pnpm@11.15.1
 
 # Dependencies before the sources: this layer is reused until the lockfile
-# changes.
-COPY ../../package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# changes. The workspace consists of the root package only, so these three files
+# are all pnpm needs to install it.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
 
-RUN NX_DAEMON=false NX_NO_CLOUD=true pnpm exec nx run mobile.api:build --skip-nx-cache
+RUN NX_DAEMON=false NX_NO_CLOUD=true \
+    pnpm exec nx run mobile.api:build --skip-nx-cache
 
 # What the runtime stage installs: webpack writes the bundle's package.json with
 # the exact external versions, and the lockfile is resolved from it in a
 # directory outside the workspace (otherwise pnpm would treat it as one more
-# workspace package).
+# workspace package). The mobile.api project has no package.json of its own, so
+# the nx prune-lockfile target cannot be used here.
 WORKDIR /deps
-RUN cp ../../dist/apps/mobile.api/package.json . \
+RUN cp /workspace/dist/apps/mobile.api/package.json . \
  && pnpm install --lockfile-only
 
 # --- Runtime ----------------------------------------------------------------
@@ -48,6 +56,7 @@ ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
 
+# Production dependencies only, from the pruned lockfile.
 COPY --from=build /deps/package.json /deps/pnpm-lock.yaml ./
 RUN npm install -g pnpm@11.15.1 \
  && pnpm install --prod --frozen-lockfile \

@@ -72,19 +72,20 @@ node:24.11.1-alpine
   mongo-express (`MONGO_ROOT_PASSWORD`, `MONGO_EXPRESS_PASSWORD`, порт express из env,
   том `mongo-data`). Годится для локального/тестового стенда.
 - `ci/docker/mobile.api/Dockerfile` — образ из готового релиза (pm2, `/app/cfg` монтируется);
-  корневой `Dockerfile` — самодостаточный образ из исходников (`node main.js`, конфиг и
-  ассеты внутри, `EXPOSE 8080`/`PORT=8080`). Схемы разные, см. ниже.
+  `apps/mobile.api/Dockerfile` — самодостаточный образ из исходников (`node main.js`, конфиг и
+  ассеты внутри, `EXPOSE 8080`/`PORT=8080`), собирается от корня репозитория: `-f
+  apps/mobile.api/Dockerfile`. Схемы разные, см. ниже.
 - `apps/<app>/.env.example` — шаблоны переменных (коммитятся), реальные `.env` — нет.
 
 ## Проблемы, которые надо закрыть перед деплоем
 
-1. В репозитории два Dockerfile с разными схемами: корневой собирает из исходников и
+1. В репозитории два Dockerfile с разными схемами: `apps/mobile.api/Dockerfile` собирает из исходников и
    самодостаточен (`node main.js`, `PORT=8080` + `EXPOSE 8080`, конфиг и ассеты в образе),
    `ci/docker/mobile.api/Dockerfile` качает архив релиза, ставит зависимости из него и
    запускает через `pm2-runtime /app/cfg/pm2.json`, то есть требует смонтированного `cfg`.
-   Стоит оставить один — корневой, остальное удалить.
+   Стоит оставить один — приложенческий, остальное удалить.
 2. `README.md` в `ci/docker/mobile.api/` описывает схему `ci/`-образа (pm2, `/app/cfg`), а не
-   корневого; после выбора одного Dockerfile README надо привести к нему.
+   приложенческого; после выбора одного Dockerfile README надо привести к нему.
 3. `ci/docker/mobile.api/.env.example` дублирует `apps/mobile.api/.env.example`, но говорит
    про локальный Nx — оставить что-то одно.
 4. Для `admin.api` нет ни Dockerfile, ни compose, хотя deployment.md описывает оба сервиса.
